@@ -1,0 +1,25 @@
+{
+  "name": "rafi-portfolio-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + MongoDB REST API for Shaik Rafi's personal portfolio",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/utils/seed.js",
+    "seed:fresh": "node src/utils/seed.js --reset",
+    "sync:static": "node src/utils/exportStaticData.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.8.4",
+    "nodemailer": "^6.9.16",
+    "zod": "^3.23.8"
+  }
+}
