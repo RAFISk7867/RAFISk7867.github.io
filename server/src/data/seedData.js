@@ -152,7 +152,7 @@ export const projectsSeed = [
     screenshots: [],
     additionalImages: [],
     githubUrl: 'https://github.com/RAFISk7867/jananetra-ai',
-    liveDemoUrl: '',
+    liveDemoUrl: 'https://jananetra-ai-web.onrender.com/',
     featured: true,
     order: 1,
     isPlaceholder: false,
