@@ -556,7 +556,7 @@ export const STATIC_PORTFOLIO_DATA = {
         "Stronger source attribution and clinician-reviewed wellness content"
       ],
       "disclaimer": "Saathi AI Hub provides general healthcare information and wellness assistance. It is not a substitute for professional medical diagnosis, treatment, or emergency care.",
-      "coverImage": "/uploads/projects/saathi-ai-hub/cover.jpg",
+      "coverImage": "/uploads/projects/saathi-ai-hub/home-screenshot.jpg",
       "coverIsTemporary": false,
       "screenshots": [],
       "additionalImages": [],
