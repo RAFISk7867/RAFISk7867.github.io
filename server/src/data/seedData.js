@@ -255,7 +255,7 @@ export const projectsSeed = [
     coverIsTemporary: false,
     screenshots: [],
     additionalImages: [],
-    githubUrl: '',
+    githubUrl: 'https://github.com/RAFISk7867/saathi-ai-hub',
     liveDemoUrl: '',
     featured: true,
     order: 2,
