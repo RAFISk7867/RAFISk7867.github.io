@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { AmbientBackdrop } from './3d/AmbientBackdrop3D';
+import { HeroScene } from './3d/HeroScene';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
@@ -60,6 +61,7 @@ export default function App() {
         <Preloader reducedMotion={reducedMotion} onComplete={handleIntroComplete} />
         <ScrollProgressBar />
         <AmbientBackdrop />
+        <HeroScene isMobile={isMobile} reducedMotion={reducedMotion} />
         <CustomCursor disabled={reducedMotion || isMobile} />
         <FloatingNav />
 

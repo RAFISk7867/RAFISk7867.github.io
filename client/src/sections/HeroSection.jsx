@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Trophy,
 } from 'lucide-react';
-import { HeroScene } from '../3d/HeroScene';
 import { MagneticButton } from '../components/MagneticButton';
 import { PlaceholderFrame } from '../components/PlaceholderFrame';
 import { EASE_CINEMATIC } from '../animations/motionVariants';
@@ -224,20 +223,17 @@ export function HeroSection({ profile, isMobile, reducedMotion, introReady }) {
       id="hero"
       className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden px-5 pb-24 pt-20 md:px-10 md:pb-24 lg:px-16"
     >
-      {/* Interactive 3D AI Universe */}
-      <HeroScene isMobile={isMobile} reducedMotion={reducedMotion} />
-
       {/* Subtle animated sweeping light beam across Hero */}
       {!reducedMotion && <div className="hero-light-beam" aria-hidden="true" />}
 
-      {/* Directional contrast vignettes */}
+      {/* Directional contrast vignettes (HeroScene is now shared fixed backdrop behind all sections) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#040409]/92 via-[#040409]/50 to-transparent"
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#040409]/88 via-[#040409]/40 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#040409] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-32 bg-gradient-to-t from-[#040409]/45 to-transparent"
       />
 
       {/* Main Hero Grid */}

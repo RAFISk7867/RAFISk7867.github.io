@@ -141,7 +141,7 @@ function BreathingWireSphere({ isMobile, reducedMotion, hovered }) {
   );
 }
 
-function CoreSculpture({ isMobile, reducedMotion }) {
+function CoreSculpture({ isMobile, reducedMotion, mouseRef }) {
   const groupRef = useRef();
   const innerRef = useRef();
   const innerWireRef = useRef();
@@ -162,14 +162,21 @@ function CoreSculpture({ isMobile, reducedMotion }) {
     if (!groupRef.current) return;
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
-    const scrollProgress = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.8);
+    const vh = Math.max(window.innerHeight, 1);
+    const maxScroll = Math.max(document.documentElement.scrollHeight - vh, vh);
+    const scrollY = window.scrollY;
+    const heroBlend = THREE.MathUtils.clamp(scrollY / (vh * 0.72), 0, 1);
+    const pageProgress = THREE.MathUtils.clamp(scrollY / maxScroll, 0, 1);
+    const smoothBlend = heroBlend * heroBlend * (3 - 2 * heroBlend);
     const speed = reducedMotion ? 0.06 : 1;
+    const mx = mouseRef.current.x;
+    const my = mouseRef.current.y;
 
     entranceRef.current = THREE.MathUtils.lerp(entranceRef.current, 1, delta * 2.1);
     const e = 1 - Math.pow(1 - entranceRef.current, 3);
 
-    const targetRotY = state.pointer.x * 0.54 + scrollProgress * 1.1 - (1 - e) * 1.4;
-    const targetRotX = -state.pointer.y * 0.34 + scrollProgress * 0.38 + (1 - e) * 0.45;
+    const targetRotY = mx * 0.54 + pageProgress * Math.PI * 2.4 - (1 - e) * 1.4;
+    const targetRotX = -my * 0.34 + Math.sin(pageProgress * Math.PI * 3) * 0.28 + (1 - e) * 0.45;
 
     groupRef.current.rotation.y = THREE.MathUtils.lerp(
       groupRef.current.rotation.y,
@@ -186,8 +193,8 @@ function CoreSculpture({ isMobile, reducedMotion }) {
     const hoverScale = hovered ? 1.07 : 1;
     const baseScale = isMobile ? 0.88 : 1.08;
     const introScale = THREE.MathUtils.lerp(0.3, 1, e);
-    const targetScale =
-      baseScale * hoverScale * introScale * breathe * (1 - scrollProgress * 0.14);
+    const sectionScale = THREE.MathUtils.lerp(1, isMobile ? 0.84 : 0.94, smoothBlend);
+    const targetScale = baseScale * hoverScale * introScale * breathe * sectionScale;
     const nextScale = THREE.MathUtils.lerp(
       groupRef.current.scale.x,
       Math.max(targetScale, 0.25),
@@ -195,14 +202,27 @@ function CoreSculpture({ isMobile, reducedMotion }) {
     );
     groupRef.current.scale.setScalar(nextScale);
 
+    const targetX = THREE.MathUtils.lerp(isMobile ? 0 : 2.15, 0, smoothBlend);
+    const targetY = THREE.MathUtils.lerp(
+      isMobile ? 0.35 : 0.08,
+      reducedMotion ? 0 : Math.sin(pageProgress * Math.PI * 4) * 0.18,
+      smoothBlend
+    );
+    const targetZ = -(1 - e) * 3.4 - smoothBlend * 1.5;
+
+    groupRef.current.position.x = THREE.MathUtils.lerp(
+      groupRef.current.position.x,
+      targetX,
+      delta * 3.2
+    );
     groupRef.current.position.y = THREE.MathUtils.lerp(
       groupRef.current.position.y,
-      (isMobile ? 0.35 : 0.08) - scrollProgress * 0.9,
-      delta * 3.5
+      targetY,
+      delta * 3.2
     );
     groupRef.current.position.z = THREE.MathUtils.lerp(
       groupRef.current.position.z,
-      -(1 - e) * 3.4 - scrollProgress * 0.6,
+      targetZ,
       delta * 3.2
     );
 
@@ -375,7 +395,7 @@ function CoreSculpture({ isMobile, reducedMotion }) {
   );
 }
 
-function NeuralUniverse({ count = 420, isMobile, reducedMotion }) {
+function NeuralUniverse({ count = 420, isMobile, reducedMotion, mouseRef }) {
   const pointsRef = useRef();
   const linesRef = useRef();
 
@@ -430,7 +450,7 @@ function NeuralUniverse({ count = 420, isMobile, reducedMotion }) {
       pointsRef.current.rotation.y += delta * 0.025;
       pointsRef.current.rotation.x = THREE.MathUtils.lerp(
         pointsRef.current.rotation.x,
-        -state.pointer.y * 0.08,
+        -mouseRef.current.y * 0.08,
         delta * 1.5
       );
     }
@@ -438,7 +458,7 @@ function NeuralUniverse({ count = 420, isMobile, reducedMotion }) {
       linesRef.current.rotation.y += delta * 0.025;
       linesRef.current.rotation.x = THREE.MathUtils.lerp(
         linesRef.current.rotation.x,
-        -state.pointer.y * 0.08,
+        -mouseRef.current.y * 0.08,
         delta * 1.5
       );
     }
@@ -467,21 +487,24 @@ function NeuralUniverse({ count = 420, isMobile, reducedMotion }) {
   );
 }
 
-function CameraRig({ isMobile }) {
+function CameraRig({ isMobile, mouseRef }) {
   const { camera } = useThree();
   const targetVec = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((state, rawDelta) => {
+  useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    const scrollProgress = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.5);
-    const baseZ = isMobile ? 9.5 : 7.6 + scrollProgress * 1.1;
+    const vh = Math.max(window.innerHeight, 1);
+    const heroBlend = THREE.MathUtils.clamp(window.scrollY / (vh * 0.72), 0, 1);
+    const smoothBlend = heroBlend * heroBlend * (3 - 2 * heroBlend);
+    const baseZ = isMobile ? 9.5 + smoothBlend * 0.8 : 7.6 + smoothBlend * 1.05;
     targetVec.set(
-      state.pointer.x * 0.52,
-      state.pointer.y * 0.28 - scrollProgress * 0.35,
+      mouseRef.current.x * 0.48,
+      mouseRef.current.y * 0.24,
       baseZ
     );
     camera.position.lerp(targetVec, delta * 2.5);
-    camera.lookAt(isMobile ? 0 : 0.72, 0, 0);
+    const lookAtX = THREE.MathUtils.lerp(isMobile ? 0 : 0.72, 0, smoothBlend);
+    camera.lookAt(lookAtX, 0, 0);
   });
 
   return null;
@@ -489,34 +512,52 @@ function CameraRig({ isMobile }) {
 
 function StaticHeroFallback() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute right-[-10%] top-[14%] h-[480px] w-[480px] rounded-full bg-gradient-to-br from-violet-700/28 via-purple-600/20 to-amber-400/16 blur-[95px]" />
-      <div className="absolute right-[10%] top-[28%] h-[280px] w-[280px] rounded-full border border-amber-300/25" />
+    <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
+      <div className="absolute left-1/2 top-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-violet-700/24 via-purple-600/18 to-amber-400/14 blur-[95px]" />
+      <div className="absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-300/22" />
     </div>
   );
 }
 
 export function HeroScene({ isMobile = false, reducedMotion = false }) {
+  const mouseRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (isMobile) return undefined;
+    const handleMove = (e) => {
+      mouseRef.current.x = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      mouseRef.current.y = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+    };
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handleMove);
+  }, [isMobile]);
+
   return (
     <CanvasErrorBoundary fallback={<StaticHeroFallback />}>
-      <div className="pointer-events-auto absolute inset-0 z-0" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 z-[1]" aria-hidden="true">
         <Canvas
           dpr={isMobile ? [1, 1.35] : [1, 1.75]}
           camera={{ position: [0, 0, isMobile ? 9.5 : 7.6], fov: 42, near: 0.1, far: 45 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          style={{ pointerEvents: 'none' }}
         >
-          <fog attach="fog" args={['#050408', 11, 25]} />
+          <fog attach="fog" args={['#050408', 11.5, 26]} />
 
           <ambientLight intensity={0.44} color="#faf1d6" />
           <directionalLight position={[6, 5, 6]} intensity={2.6} color="#f3e1a6" />
           <directionalLight position={[-6, -3, 3]} intensity={1.7} color="#a855f7" />
           <pointLight position={[2, 3, 2]} intensity={7.2} color="#e8c87a" distance={12} decay={2} />
 
-          <CoreSculpture isMobile={isMobile} reducedMotion={reducedMotion} />
+          <CoreSculpture
+            isMobile={isMobile}
+            reducedMotion={reducedMotion}
+            mouseRef={mouseRef}
+          />
           <NeuralUniverse
             count={isMobile ? 160 : 480}
             isMobile={isMobile}
             reducedMotion={reducedMotion}
+            mouseRef={mouseRef}
           />
           {!reducedMotion && (
             <Sparkles
@@ -528,7 +569,7 @@ export function HeroScene({ isMobile = false, reducedMotion = false }) {
               color="#f3e1a6"
             />
           )}
-          <CameraRig isMobile={isMobile} />
+          <CameraRig isMobile={isMobile} mouseRef={mouseRef} />
         </Canvas>
       </div>
     </CanvasErrorBoundary>
