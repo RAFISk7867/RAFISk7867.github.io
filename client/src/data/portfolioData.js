@@ -561,7 +561,7 @@ export const STATIC_PORTFOLIO_DATA = {
       "screenshots": [],
       "additionalImages": [],
       "githubUrl": "https://github.com/RAFISk7867/saathi-ai-hub",
-      "liveDemoUrl": "",
+      "liveDemoUrl": "https://saathi-an-ai-hub.onrender.com/",
       "featured": true,
       "order": 2,
       "isPlaceholder": false
